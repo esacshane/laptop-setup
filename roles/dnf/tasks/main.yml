@@ -1,0 +1,7 @@
+---
+- name: Write dnf drop-in
+  ansible.builtin.template:
+    src: 10-laptop.conf.j2
+    dest: /etc/dnf/libdnf5.conf.d/10-laptop.conf
+    mode: "0644"
+  become: true

@@ -1,3 +1,5 @@
 ---
 - name: Configure this laptop
   hosts: localhost
+  roles:
+    - dnf
