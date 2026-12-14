@@ -1,3 +1,7 @@
 ---
 dnf_clean_requirements_on_remove: true
 dnf_install_weak_deps: false
+dnf_skip_broken: true
+dnf_skip_unavailable: true
+dnf_keepcache: false
+dnf_max_parallel_downloads: 10

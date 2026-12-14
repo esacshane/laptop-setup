@@ -1,3 +1,7 @@
 [main]
 clean_requirements_on_remove={{ dnf_clean_requirements_on_remove | bool }}
 install_weak_deps={{ dnf_install_weak_deps | bool }}
+skip_broken={{ dnf_skip_broken | bool }}
+skip_unavailable={{ dnf_skip_unavailable | bool }}
+keepcache={{ dnf_keepcache | bool }}
+max_parallel_downloads={{ dnf_max_parallel_downloads }}
