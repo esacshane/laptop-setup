@@ -1,7 +1,25 @@
 ---
+- name: Do not run ansible with sudo
+  ansible.builtin.assert:
+    that:
+      - "'SUDO_USER' not in ansible_facts['env']"
+    fail_msg: "Do not run ansible with sudo. Run as your user with --ask-become-pass."
+
 - name: Write dnf drop-in
-  ansible.builtin.template:
-    src: 10-laptop.conf.j2
-    dest: /etc/dnf/libdnf5.conf.d/10-laptop.conf
-    mode: "0644"
-  become: true
+  block:
+    - name: Write dnf drop-in
+      ansible.builtin.template:
+        src: 10-laptop.conf.j2
+        dest: /etc/dnf/libdnf5.conf.d/10-laptop.conf
+        mode: "0644"
+      become: true
+  rescue:
+    - name: Require --ask-become-pass when not root
+      ansible.builtin.assert:
+        that:
+          - "'password is required' not in (ansible_failed_result.msg | default(''))"
+        fail_msg: "You are not root. Run with --ask-become-pass."
+
+    - name: Re-raise the original failure
+      ansible.builtin.fail:
+        msg: "{{ ansible_failed_result.msg }}"
