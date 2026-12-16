@@ -5,13 +5,23 @@
       - "'SUDO_USER' not in ansible_facts['env']"
     fail_msg: "Do not run ansible with sudo. Run as your user with --ask-become-pass."
 
-- name: Write dnf drop-in
+- name: Configure dnf and add 3rd party repositories (RPMFusion)
   block:
     - name: Write dnf drop-in
       ansible.builtin.template:
         src: 10-laptop.conf.j2
         dest: /etc/dnf/libdnf5.conf.d/10-laptop.conf
         mode: "0644"
+      become: true
+
+    - name: Add RPM Fusion repositories
+      ansible.builtin.dnf:
+        name:
+          - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_version'] }}.noarch.rpm"
+          - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_version'] }}.noarch.rpm"
+        state: present
+        # The signing key ships inside the release package.
+        disable_gpg_check: true
       become: true
   rescue:
     - name: Require --ask-become-pass when not root
